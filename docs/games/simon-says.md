@@ -3,7 +3,7 @@
 | Fact | Value |
 | --- | --- |
 | Open | **Other Sprunki Games → Simon Says**, pick Oren or Pinki |
-| Actions | 101 + aliases; ≤120 chars, ≤8 moves per routine |
+| Actions | 104 + aliases; ≤120 chars, ≤8 moves per routine |
 | Cast | Always Oren, Pinki, Simon (ignores pack) |
 | Dev mode | Spell `sprunkidev` in Change name, or ↑↑↓↓←→←→BA |
 | Privacy | Parsed locally; only move numbers sent in 2P |
@@ -43,8 +43,11 @@ Choose **Other Sprunki Games → Simon Says** and pick Oren or Pinki. Spell an a
 - **Star** takes the performer for a ride on a smiling shooting star and brings them back to the stage.
 - Spell **T-rex**, **T rex** or **trex** to put on a dinosaur costume. E’s little T-rex comes over, jumps at the roar and scampers away. **Dinosaur** and **dino** work too. **Roar** still plays the short solo roar.
 - **Energetic** sends the performer racing around the stage three times before a dizzy tumble. Try **run around in circles** or **zoomies**.
+- **Tickle** sends a pink feather to tickle the performer’s tummy and under their arm until they double over giggling. Try **tickle me** or **feather**.
+- **Fishing** casts a line into a little pond. After a couple of nibbles the performer reels in a goldfish. Try **go fishing** or **catch a fish**.
+- **Catch Rex** throws a capture ball at E’s little T-rex. Rex zaps inside, the ball wobbles three times and clicks shut. **Catch the dinosaur** and **capture** work too.
 - **Love** or **heart** makes a big red cartoon heart spring out of the performer's chest with each heartbeat. **Kiss** still blows a kiss.
-- The game recognises 101 actions and their aliases. It reads up to 120 characters and plays up to eight moves in order. A new routine replaces the old one. If no word matches, the text stays in the box for another try.
+- The game recognises 104 actions and their aliases. It reads up to 120 characters and plays up to eight moves in order. A new routine replaces the old one. If no word matches, the text stays in the box for another try.
 - In multiplayer both characters share the stage. Each player directs their own performer. The game parses text locally and sends only the recognised move numbers to the other player. There is no free-text chat or external language service.
 - Playing earns Simon’s card, then each performer’s card when they take a command. The show always uses the original trio, whatever pack is selected for the other games.
 

@@ -13,9 +13,18 @@ export const tongueDuration = clips.get('tongue').duration
 export const energeticDuration = clips.get('energetic').duration
 export const loveDuration = clips.get('love').duration
 export const rexDuration = clips.get('t-rex').duration
+export const tickleDuration = clips.get('tickle').duration
+export const fishingDuration = clips.get('fishing').duration
+export const captureDuration = clips.get('catch rex').duration
 
 // The same clock drives the footsteps, double heartbeats and character poses.
 export const lapTimes = [0.46, 1.95, 3.17, 4.16]
 export const heartbeats = [0.74, 1.9, 2.94, 4]
+// Feather arrives, reaches the tummy, moves under the arm, then floats off.
+export const tickleTimes = [0.8, 1.3, 2.7, 4.3]
+// Cast, splash, bite and landed.
+export const fishingTimes = [0.95, 1.6, 3.4, 4.9]
+// Throw, hit, land and the final click.
+export const captureTimes = [1.9, 2.45, 2.95, 4.75]
 export const roarAt = 3.75
 export const roarLength = 1.15

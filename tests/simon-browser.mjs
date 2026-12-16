@@ -124,6 +124,32 @@ try {
     await shot('flop')
   }
   await hear('Oren love')
+  assert.equal(await enter('Tickle then go fishing then catch rex'), 'tickle  →  fishing  →  catch rex')
+  await hear('Oren tickle')
+  if (process.env.ARCADE_PREVIEW) {
+    await wait(3200)
+    await shot('tickle')
+  }
+  await hear('Oren fishing')
+  if (process.env.ARCADE_PREVIEW) {
+    await wait(2200)
+    await shot('fishing-wait')
+    await wait(1900)
+    await shot('fishing-reel')
+    await wait(1300)
+    await shot('fishing-fish')
+  }
+  await hear('Oren catch rex')
+  if (process.env.ARCADE_PREVIEW) {
+    await wait(1300)
+    await shot('capture-rex')
+    await wait(1000)
+    await shot('capture-zap')
+    await wait(1100)
+    await shot('capture-wobble')
+    await wait(2200)
+    await shot('capture-caught')
+  }
   assert.equal(await enter('Pick nose'), 'pick nose')
   await hear('Oren pick nose')
   if (process.env.ARCADE_PREVIEW) {
