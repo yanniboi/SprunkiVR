@@ -9,7 +9,7 @@ Put two dinosaurs on the stage side by side. Can you spot the difference before 
 
 ## Find all 19
 
-[Print the A4 spotting sheet](dinosaur-jam.pdf) and tick off each dinosaur as you find it. Draw your favourite in the last box. In a PDF reader, tapping a dinosaur opens its museum page.
+[Print the A4 spotting sheet](print/dinosaur-jam.pdf) and tick off each dinosaur as you find it. Draw your favourite in the last box. In a PDF reader, tapping a dinosaur opens its museum page.
 
 The names link to the American Museum of Natural History for Tyrannosaurus and London's Natural History Museum for the rest. For a closer look, see the museum's articles on [Velociraptor feathers](https://www.nhm.ac.uk/discover/velociraptor-facts.html) and [ankylosaur armour](https://www.nhm.ac.uk/discover/ankylosaurs-the-dinosaurs-with-built-in-armour.html).
 

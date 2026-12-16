@@ -4,7 +4,7 @@ This review covers City rendering, the town simulation, local saves, the arcade 
 
 ## Rendering
 
-The original renderer submitted a separate mesh for each road and rail square. [Route tiles](../src/arcade/city-tiles.ts) now group identical connected shapes into instanced meshes. Changing a plot updates its own connection and its four neighbours. The simulation now tracks unfinished construction in a set and skips household reassignment for transport edits.
+The original renderer submitted a separate mesh for each road and rail square. [Route tiles](../../src/arcade/city-tiles.ts) now group identical connected shapes into instanced meshes. Changing a plot updates its own connection and its four neighbours. The simulation now tracks unfinished construction in a set and skips household reassignment for transport edits.
 
 | Same nine-district overview | Draw calls before | Draw calls after | Triangles in both runs |
 | --- | ---: | ---: | ---: |
@@ -17,13 +17,13 @@ The production build still includes about 1 MB of JavaScript before compression.
 
 ## Saves and trust boundaries
 
-- A full first-slot backup could exceed the old 64 KiB read limit. [Profile loading](../src/social/saves.mjs) now validates a bounded backup and can recover it if a browser silently keeps an older cookie. The other slots still require writable cookies. Loading the profile menu no longer creates three town simulations.
+- A full first-slot backup could exceed the old 64 KiB read limit. [Profile loading](../../src/social/saves.mjs) now validates a bounded backup and can recover it if a browser silently keeps an older cookie. The other slots still require writable cookies. Loading the profile menu no longer creates three town simulations.
 - Save values come from the browser. Progress and prizes are suitable for personal use. Keep these values out of any future shared leaderboard unless a server verifies them.
-- [Invitation handling](../server/invitations.mjs) now checks the exact origin, operation, allowed fields and message size in bytes before opening a store transaction. Hosted invitations accept only the relay format. This follows the [OWASP REST input validation guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html#input-validation). The private approval tokens still authorise room actions.
+- [Invitation handling](../../server/invitations.mjs) now checks the exact origin, operation, allowed fields and message size in bytes before opening a store transaction. Hosted invitations accept only the relay format. This follows the [OWASP REST input validation guidance](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html#input-validation). The private approval tokens still authorise room actions.
 - The create and join rate limiter lives in each server process. Multiple Vercel instances do not share that counter. Review provider-level rate limits and spending alerts before a wider public launch. No hosting or billing settings changed in this pass.
 
 ## Adding content
 
-Keep existing [tile IDs](../src/arcade/town.mjs) and [prize order](../src/arcade/city-goals.mjs) stable. Prices, places and ranges live in [districts](../src/arcade/districts.mjs). Each new [attraction](../src/arcade/city-attractions.ts) shares geometry and has one independently animated group. The cover uses the in-game models. Regenerate it with `node scripts/arcade-portraits.mjs --city-only`.
+Keep existing [tile IDs](../../src/arcade/town.mjs) and [prize order](../../src/arcade/city-goals.mjs) stable. Prices, places and ranges live in [districts](../../src/arcade/districts.mjs). Each new [attraction](../../src/arcade/city-attractions.ts) shares geometry and has one independently animated group. The cover uses the in-game models. Regenerate it with `node scripts/arcade-portraits.mjs --city-only`.
 
 The save format uses two base-36 characters per plot. It has room for one more tile type before the format needs to change. A seventh goal also requires updating the six-bit prize mask in the simulation and both save paths. Test old saves and a fully built town whenever either limit changes.
