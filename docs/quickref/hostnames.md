@@ -27,4 +27,4 @@ Each hostname (and HTTP vs HTTPS address) has its own cookies, saves and Simon m
 ## Dev tools access
 
 - Spell `sprunkidev` in **Players → Change name**, or Konami code (↑↑↓↓←→←→BA) on a picker tab.
-- On dev host: **Dev tools → Simon Says**.
+- On `dev.sprunkivr.org` or `sprunki-vr-dev.vercel.app`, Dev tools are open by default: **Dev tools → Simon Says**.
