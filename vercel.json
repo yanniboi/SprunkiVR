@@ -33,6 +33,11 @@
       "source": "/(.*)",
       "has": [{ "type": "host", "value": "dev.sprunkivr.org" }],
       "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "sprunki-vr-dev.vercel.app" }],
+      "headers": [{ "key": "X-Robots-Tag", "value": "noindex, nofollow" }]
     }
   ]
 }

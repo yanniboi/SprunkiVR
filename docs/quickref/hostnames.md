@@ -5,6 +5,7 @@
 | `sprunkivr.org` | Production game picker | none |
 | `www.sprunkivr.org` | Redirects to apex | none |
 | `dev.sprunkivr.org` | Preview branch build (README names `codex/city-world`) | 4-digit PIN, `noindex` |
+| `sprunki-vr-dev.vercel.app` | Fork's dev preview: `dev` branch | 4-digit PIN, `noindex` |
 | `local.sprunkivr.org` | Temporary redirect to `https://192.168.0.250:4443` (Mac on home Wi-Fi) | none; reveals private IP |
 
 ## Dev PIN gate
