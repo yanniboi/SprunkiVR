@@ -11,7 +11,7 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
   const canvas = document.getElementById('score-grid') as HTMLCanvasElement
   const ctx = canvas.getContext('2d')!
   const labelWidth = 54
-  const rowHeight = 20
+  let rowHeight = 20
   let id = ''
   let notes: Note[] = []
   let history: Note[][] = []
@@ -38,7 +38,9 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
       rows = []
       for (let p = hi; p >= lo; p--) rows.push({ pitch: p, label: noteName(p), sharp: noteName(p).includes('#') })
     }
-    ringing = inst.kind === 'sample' && !inst.gate
+    // Hits and ringing notes have no length to edit; draw them as one cell.
+    ringing = inst.kind === 'drums' || !inst.gate
+    rowHeight = inst.kind === 'drums' ? 44 : 20
     canvas.width = Math.max(900, Math.round(canvas.clientWidth * devicePixelRatio) || 900)
     canvas.height = rows.length * rowHeight + 18
   }
@@ -122,7 +124,7 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
     canvas.setPointerCapture(event.pointerId)
   }
   canvas.onpointermove = (event) => {
-    const hit = drag && !ringing && instrument().kind !== 'drums' && cell(event)
+    const hit = drag && !ringing && cell(event)
     if (drag && hit && hit.step !== drag.step) drag.len = Math.max(1, hit.step - drag.step + 1)
   }
   canvas.onpointerup = () => {
@@ -173,7 +175,9 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
     status.textContent = edited ? 'Edited' : 'WAV copy'
     dialog.showModal()
     layout()
-    document.getElementById('score-help')!.textContent = ringing
+    document.getElementById('score-help')!.textContent = instrument().kind === 'drums'
+      ? 'Click a cell to add a hit, click a hit to remove it. Drums play rhythm only.'
+      : ringing
       ? 'Click a cell to add a note, click a note to remove it. Notes ring out like the recording, so length is fixed.'
       : 'Click or drag to add a note; its length is how long it sounds. Click a note to remove it.'
     if (!frame) tick()

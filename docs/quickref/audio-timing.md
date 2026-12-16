@@ -23,7 +23,7 @@
 - A performer plays its WAV loop or, if set, a custom voice: Instrument (recorded slices of its own takes) + Score (notes on 64 half-beat steps, MIDI pitch or drum lane).
 - Each note plays the slice nearest its pitch, re-pitched to fit. `lead` keeps a pluck's early attack ahead of the beat.
 - Gated instruments: a note sounds for its length. With `hold`, after `pluck` seconds of its own recording it crossfades into a seamless loop of one steady slice (re-pitched, level-matched, fading by `decay`), so every pitch can sustain evenly. Non-gated instruments ring out; length is ignored.
-- Each default score is a transcription of the WAV. `npm test` checks every default stays above 0.95 loudness-envelope correlation with its recording (Sky: 0.97). Default lengths are tuned to how long each note rings in the recording.
+- Each default score is a transcription of the WAV. `npm test` checks every default stays above 0.95 loudness-envelope correlation with its recording (Sky 0.97, Oren 1.00). Default lengths are tuned to how long each note rings in the recording.
 - Rendered to the same two-phrase buffer as a WAV pair, so clock, queueing, mute and energy work unchanged. Notes past either end wrap round.
 - Switching or editing swaps the loop on the next phrase boundary without restarting the clock. The latest of several quick edits wins.
 - Dev sites show a **Voices** button on the stage: WAV / Custom per performer, and **Edit** for the score grid (click to add or remove, drag for length, Undo, Reset to WAV copy, Copy score as JSON). Choices and edits are saved in this browser only (`sprunkivr.voices.1`, `sprunkivr.scores.1`), not shared in multiplayer.

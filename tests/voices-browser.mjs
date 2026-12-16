@@ -40,7 +40,7 @@ try {
   const before = await page.evaluate(() => starts.length)
   await sky.getByRole('button', { name: 'Custom' }).click()
   assert.equal(await sky.getByRole('button', { name: 'Custom' }).getAttribute('aria-pressed'), 'true')
-  assert.ok(await page.locator('#voices-list li', { hasText: 'Oren' }).getByRole('button', { name: 'Custom' }).isDisabled())
+  assert.ok(await page.locator('#voices-list li', { hasText: 'Raddy' }).getByRole('button', { name: 'Custom' }).isDisabled())
   await page.waitForFunction((n) => starts.length > n, before, { timeout: 15000 })
   const custom = await page.evaluate(() => starts.at(-1))
   console.log('Custom start', custom)
@@ -77,6 +77,21 @@ try {
   if (process.argv[2]) await page.screenshot({ path: process.argv[2] })
   await page.click('#score-reset')
   await page.waitForFunction(() => localStorage.getItem('sprunkivr.scores.1') === '{}')
+
+  // Oren: one Kick lane; a click adds a hit on that lane.
+  await page.keyboard.press('Escape')
+  await page.click('#dev-voices')
+  await page.locator('#voices-list li', { hasText: 'Oren' }).getByRole('button', { name: 'Edit' }).click()
+  await page.waitForSelector('#score-dialog[open]')
+  assert.match(await page.locator('#score-title').innerText(), /Oren/)
+  assert.match(await page.locator('#score-help').innerText(), /hit/)
+  const kicks = await grid.boundingBox()
+  const kickScale = kicks.width / (await grid.evaluate((c) => c.width))
+  const kickX = kicks.x + (54 + ((await grid.evaluate((c) => c.width)) - 54) / 64 * 3.5) * kickScale
+  await page.mouse.click(kickX, kicks.y + 22 * kickScale)
+  await page.waitForFunction(() => /"oren":\{"notes":\[[^\]]*"step":3,"len":\d+,"lane":0/.test(localStorage.getItem('sprunkivr.scores.1')))
+  if (process.argv[3]) await page.screenshot({ path: process.argv[3] })
+  await page.click('#score-reset')
   assert.deepEqual(errors, [])
   console.log('OK')
 } finally {

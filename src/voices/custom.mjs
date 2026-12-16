@@ -9,6 +9,17 @@ const note = (step, len, pitch, vel) => (vel ? { step, len, pitch, vel } : { ste
 
 /** @type {Record<string, import('./score.mjs').Voice>} */
 export const customVoices = {
+  // Oren's kick. Both takes are identical and every hit is the same sample, so
+  // one lane cut from beat 3 (0.9 s) replays the whole loop. Rhythm only.
+  oren: {
+    instrument: {
+      kind: 'drums',
+      lanes: [{ name: 'Kick', take: 0, start: 0.9, length: 0.5, lead: 0.03 }],
+    },
+    score: {
+      notes: [0, 6, 10, 16, 22, 26, 30].flatMap((step) => [step, step + 32]).map((step) => ({ step, len: 1, lane: 0 })),
+    },
+  },
   // Sky's music box. One recorded pluck per pitch; plucks land ~25 ms before the beat.
   // A note sounds for its length: after its own pluck it carries on with a loop
   // of the held, tremolo C#5 from take 2, re-pitched and fading gently.
