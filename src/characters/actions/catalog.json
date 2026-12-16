@@ -2105,5 +2105,79 @@
       "valentine",
       "adore"
     ]
+  },
+  {
+    "id": 101,
+    "name": "tickle",
+    "group": "Spotlight",
+    "duration": 5.4,
+    "description": "A feather tickle",
+    "purpose": "Giggle and squirm",
+    "action": "A pink feather tickles the tummy, then under the arm, until the performer doubles over laughing.",
+    "synonyms": [
+      "tickles",
+      "tickling",
+      "tickle me",
+      "tickle tickle",
+      "tickle you",
+      "tickle tummy",
+      "tickle your tummy",
+      "tickle my tummy",
+      "feather",
+      "tickly",
+      "ticklish"
+    ],
+    "related": [
+      "tickled",
+      "squirm"
+    ]
+  },
+  {
+    "id": 102,
+    "name": "fishing",
+    "group": "Adventures",
+    "duration": 7,
+    "description": "Gone fishing",
+    "purpose": "Catch a fish",
+    "action": "Casts a line into a little pond, waits for nibbles, reels in a goldfish and holds it up.",
+    "synonyms": [
+      "fish",
+      "go fishing",
+      "gone fishing",
+      "catch a fish",
+      "catch fish",
+      "fishing rod",
+      "cast a line",
+      "cast your line"
+    ],
+    "related": [
+      "angler",
+      "rod"
+    ]
+  },
+  {
+    "id": 103,
+    "name": "catch rex",
+    "group": "Adventures",
+    "duration": 6.6,
+    "description": "Catch little Rex",
+    "purpose": "Capture a friend in a ball",
+    "action": "Throws a capture ball at little Rex, who zaps inside. The ball wobbles three times, clicks shut and hops back to the performer.",
+    "synonyms": [
+      "catch little rex",
+      "catch the rex",
+      "catch the dinosaur",
+      "catch a dinosaur",
+      "catch the dino",
+      "catch a dino",
+      "catch the t rex",
+      "capture",
+      "capture rex",
+      "capture ball"
+    ],
+    "related": [
+      "capsule",
+      "trap"
+    ]
   }
 ]

@@ -3,7 +3,7 @@ import * as T from 'three'
 import { missedWords, sessionLog } from './missed.mjs'
 import { commands, matchRoutine, validMoves } from './commands.mjs'
 import { nurrs } from '../characters/actions/greeting'
-import { heartbeats, lapTimes, roarAt, roarLength } from '../characters/actions/clips.mjs'
+import { captureTimes, fishingTimes, heartbeats, lapTimes, roarAt, roarLength, tickleTimes } from '../characters/actions/clips.mjs'
 import { bathroomLine } from '../characters/actions/bathroom'
 import { type Star } from '../characters/actions'
 import { showStage } from './simon-stage'
@@ -36,6 +36,23 @@ function reaction(action: string, time: number) {
     if (time < heartbeats[0]) return 'Love!'
     if (time < heartbeats[3]) return 'Ba-dum!'
     return time < 5.24 ? 'BA-DOOM!' : 'Awww!'
+  }
+  if (action === 'fishing') {
+    if (time < fishingTimes[1]) return 'Cast!'
+    if (time < 2.55) return 'Waiting…'
+    if (time < fishingTimes[2]) return 'Nibble…'
+    return time < fishingTimes[3] ? 'A bite! Reel it in!' : 'Got one!'
+  }
+  if (action === 'catch rex') {
+    if (time < 1.4) return 'Little Rex!'
+    if (time < captureTimes[1]) return 'Go, ball!'
+    if (time < 3.1) return 'Zap!'
+    return time < captureTimes[3] ? 'Wobble… wobble…' : 'Caught!'
+  }
+  if (action === 'tickle') {
+    if (time < tickleTimes[1]) return 'Uh oh… a feather!'
+    if (time < tickleTimes[2]) return 'Tickle tickle!'
+    return time < tickleTimes[3] ? 'Hee hee! Stop it!' : 'Again!'
   }
   if (action === 't-rex') {
     if (time < 1.42) return 'T-rex time!'

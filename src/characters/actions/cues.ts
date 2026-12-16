@@ -1,5 +1,5 @@
 import { flushTime } from './bathroom'
-import { heartbeats, lapTimes, washStart } from './clips.mjs'
+import { captureTimes, fishingTimes, heartbeats, lapTimes, tickleTimes, washStart } from './clips.mjs'
 // Short cues are triggered as the simulation crosses each beat. Replacing a
 // routine, closing the game or muting also cancels all future notes.
 type Tune = [number, number, number, number][]
@@ -36,6 +36,32 @@ export const tunes: Record<string, Tune> = {
     [6.17, 206, 68, 0.13],
     [6.4, 240, 110, 0.097],
     [7.11, 234, 784, 0.26],
+  ],
+  fishing: [
+    [fishingTimes[0] - 0.05, 400, 1200, 0.2],
+    [fishingTimes[1], 300, 150, 0.12],
+    [2.6, 900, 700, 0.05],
+    [3, 900, 700, 0.05],
+    [fishingTimes[2], 500, 120, 0.25],
+    ...Array.from({ length: 11 }, (_, i): Tune[number] => [fishingTimes[2] + 0.25 + 0.11 * i, 1400, 1300, 0.03]),
+    [fishingTimes[3], 523, 784, 0.2],
+    [fishingTimes[3] + 0.2, 784, 1047, 0.3],
+  ],
+  'catch rex': [
+    [captureTimes[0], 300, 900, 0.25],
+    [captureTimes[1], 1200, 400, 0.3],
+    [captureTimes[2], 220, 110, 0.08],
+    ...[3.3, 3.9, 4.5].map((at): Tune[number] => [at, 330, 300, 0.1]),
+    [captureTimes[3], 1500, 1500, 0.05],
+    [captureTimes[3] + 0.2, 659, 659, 0.15],
+    [captureTimes[3] + 0.4, 784, 784, 0.15],
+    [captureTimes[3] + 0.6, 1047, 1047, 0.3],
+  ],
+  tickle: [
+    [0.2, 880, 1320, 0.3],
+    ...[0, 0.3, 0.75, 1.05].map((d): Tune[number] => [tickleTimes[1] + d, 620, 420, 0.12]),
+    ...Array.from({ length: 7 }, (_, i): Tune[number] => [tickleTimes[2] + 0.22 * i, 700 - 20 * i, 380, 0.13]),
+    [tickleTimes[3] + 0.2, 1320, 880, 0.3],
   ],
   love: [
     ...heartbeats.flatMap((at, i): Tune => [

@@ -10,9 +10,12 @@ import { blanketHand, peek, happyBounce } from './reactions'
 import { airPump, wandLift, blowing } from './air'
 import { playthings } from './props'
 import { bathroom } from './bathroom'
-import { energeticDuration, loveDuration, rexDuration, washStart, washDuration } from './clips.mjs'
+import { energeticDuration, loveDuration, captureDuration, fishingDuration, rexDuration, tickleDuration, washStart, washDuration } from './clips.mjs'
 import { racePose } from './energetic'
 import { heartbeat } from './love'
+import { giggle } from './tickle'
+import { proud, rodHand, tug } from './fishing'
+import { captureHand, captureMoves } from './capture'
 import { Gesture, mitten, wave } from './gestures'
 import { tongueBeat, turnBack, wiggle } from './teasing'
 import { mittenProps, bigPunch, punch, uppercut, victory } from './antics'
@@ -215,6 +218,8 @@ const grips: Record<string, (target: T.Vector3, p: number, side: number) => numb
   throw: throwHand,
   give: giftHand,
   subscribe: tabletHand,
+  fishing: rodHand,
+  'catch rex': captureHand,
 }
 
 // Feet, mittens, face and body have separate pivots. The scene's world scale
@@ -842,6 +847,53 @@ export function puppet(parent: T.Group, id: Star | 'simon') {
         face.mood = 'happy'
         face.eyesClosed = false
         face.mouth = beat > 0.39 ? 'round' : 'grin'
+        break
+      }
+      case 'fishing': {
+        const t = p * fishingDuration
+        const pull = tug(t)
+        const pride = proud(t)
+        const flick = sin(PI * smooth(t, 0.3, 1.15))
+        x = -0.04 * pull
+        y = 0.04 * pride * abs(sin(t * 8))
+        hx = 0.12 * flick - 0.15 * pull - 0.22 * pride
+        rz = 0.05 * pull * sin(t * 20)
+        sy += 0.05 * pride - 0.05 * pull
+        face.mouth = pride > 0.3 ? 'grin' : pull > 0.2 ? 'round' : 'smile'
+        if (pride > 0.3) face.mood = 'happy'
+        break
+      }
+      case 'catch rex': {
+        const { wind, toss, watch, cheer } = captureMoves(p * captureDuration)
+        ry += 0.41 * wind
+        hx = 0.275 * wind - 0.25 * watch - 0.15 * cheer
+        hy = 0.3 * watch
+        sy += 0.087 * toss - 0.125 * wind + 0.05 * cheer
+        y = 0.06 * cheer * abs(sin(p * captureDuration * 9))
+        lift = 0.075 * watch + 0.2 * cheer
+        spread = 0.08 * cheer
+        face.mouth = cheer > 0.3 ? 'grin' : watch > 0.3 ? 'round' : 'smile'
+        if (cheer > 0.3) face.mood = 'happy'
+        break
+      }
+      case 'tickle': {
+        const t = p * tickleDuration
+        const g = giggle(t)
+        const shake = sin(t * 2 * PI * 6.5)
+        // Squirm away from the feather, then double over laughing.
+        x = -0.05 * g + 0.025 * g * shake
+        y = 0.03 * abs(shake) * g
+        rz = 0.12 * g + 0.06 * g * shake
+        hx = 0.22 * g * g - 0.08 * e
+        hz = 0.1 * g * shake
+        sy -= 0.08 * g * abs(shake)
+        lift = 0.06 * e + 0.2 * g
+        spread = -0.07 * g
+        depth = 0.12 * g
+        roll = 0.4 * g * shake
+        face.mood = 'happy'
+        face.eyesClosed = g > 0.6
+        face.mouth = g > 0.3 ? 'grin' : 'round'
         break
       }
       case 'run':
