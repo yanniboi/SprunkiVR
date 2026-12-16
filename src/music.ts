@@ -3,6 +3,10 @@ import { soundURL, band, black } from './characters/catalog.mjs'
 import { slots, phrase, nightPhrase, joinPhrases, schedule } from './mix.mjs'
 
 import { sampleRate, stemLevels } from './dino-audio.mjs'
+import { renderVoice } from './voices/render.mjs'
+import { customVoices } from './voices/custom.mjs'
+
+type CustomVoice = (typeof customVoices)[string]
 
 // A portable original sound bank for a checkout without the local project.
 function synth(ctx: AudioContext, part: number) {
@@ -29,15 +33,33 @@ function synth(ctx: AudioContext, part: number) {
   return buffer
 }
 
-async function loadPart(ctx: AudioContext, index: number, night: boolean) {
-  const duration = night ? nightPhrase : phrase
-  const [one, two] = await Promise.all(
+function loadTakes(ctx: AudioContext, index: number, night: boolean) {
+  return Promise.all(
     [0, 1].map(async (i) => {
       const response = await fetch(soundURL(band[index].id, i, night))
       if (!response.ok) throw Error('Missing track')
       return ctx.decodeAudioData(await response.arrayBuffer())
     }),
   )
+}
+
+// Rebuild a performer's loop from its own takes, played to a custom score.
+async function loadCustom(ctx: AudioContext, index: number, voice: CustomVoice) {
+  const takes = await loadTakes(ctx, index, false)
+  const channels = renderVoice(
+    voice,
+    takes.map((take) => Array.from({ length: take.numberOfChannels }, (_, c) => take.getChannelData(c))),
+    ctx.sampleRate,
+    phrase,
+  )
+  const buffer = ctx.createBuffer(channels.length, channels[0].length, ctx.sampleRate)
+  channels.forEach((data, c) => buffer.copyToChannel(data, c))
+  return buffer
+}
+
+async function loadPart(ctx: AudioContext, index: number, night: boolean) {
+  const duration = night ? nightPhrase : phrase
+  const [one, two] = await loadTakes(ctx, index, night)
   // OWAKCX changes from stereo to mono between Phase 2 takes. Duplicate the mono channel.
   const buffer = ctx.createBuffer(
     Math.max(one.numberOfChannels, two.numberOfChannels),
@@ -308,8 +330,10 @@ export class Band {
       const night = this.night || i >= 20
       if (this.dino) return this.dinosaurTrack((i % 20) + (night ? 20 : 0))
       let audio: AudioBuffer
+      const custom = !night && this.original && this.customised.has(band[i].id) && customVoices[band[i].id]
       try {
-        audio = this.original ? await loadPart(ctx, i % 20, night) : synth(ctx, i % 3)
+        if (custom) audio = await loadCustom(ctx, i, custom)
+        else audio = this.original ? await loadPart(ctx, i % 20, night) : synth(ctx, i % 3)
       } catch (error) {
         console.warn('Using a synth for unavailable track', i, error)
         audio = synth(ctx, i % 3)
@@ -452,6 +476,45 @@ export class Band {
       } else voice.gain.disconnect()
     }
     this.volume()
+  }
+
+  // Performer ids playing a custom voice instead of their WAV loop (Phase 1 only).
+  private customised = new Set<string>()
+  isCustom(id: string) {
+    return this.customised.has(id)
+  }
+  setCustom(id: string, on: boolean) {
+    if (on === this.customised.has(id) || (on && !customVoices[id])) return
+    if (on) this.customised.add(id)
+    else this.customised.delete(id)
+    const i = band.findIndex((member) => member.id === id)
+    if (i < 0) return
+    this.tracks.delete(i)
+    if (!this.dino && !this.night) this.swap(i)
+  }
+
+  // Replace a playing loop on the next phrase boundary, keeping its gain and position.
+  private swap(i: number) {
+    const voice = this.voices.get(i)
+    const old = voice?.node
+    if (!voice || !old) return
+    void this.load(i).then((track) => {
+      const ctx = this.ctx!
+      const epoch = this.clock.epoch
+      if (this.voices.get(i) !== voice || voice.node !== old || epoch === null) return
+      const d = this.duration
+      const when = epoch + Math.ceil((ctx.currentTime + 0.05 - epoch) / d) * d
+      const node = ctx.createBufferSource()
+      node.buffer = track.audio
+      node.loop = true
+      const rate = this.battle ? track.audio.duration / (2 * phrase) : 1
+      node.playbackRate.value = rate
+      node.connect(voice.gain)
+      node.start(when, ((when - epoch) * rate) % track.audio.duration)
+      old.stop(when)
+      voice.node = node
+      voice.track = track
+    })
   }
 
   get running() {

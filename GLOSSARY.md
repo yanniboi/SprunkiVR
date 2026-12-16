@@ -54,6 +54,18 @@ _Avoid_: Bar, loop (when meaning the timing unit)
 A performer placed on a pad but waiting for the next phrase to start.
 _Avoid_: Pending, loading
 
+**Custom voice**:
+An Instrument plus a Score that replaces a performer's recorded loop. Phase 1 only; a dev toggle picks WAV or custom per performer.
+_Avoid_: Voice (alone, it reads as performer), patch, preset
+
+**Instrument**:
+How a custom voice sounds: a slice of the performer's own take, re-pitched per note, or a set of drum slices (lanes).
+_Avoid_: Filter, synth
+
+**Score**:
+What a custom voice plays: notes on a 64-step grid (half beats, two phrases), each with a MIDI pitch or a drum lane.
+_Avoid_: Melody (drums have one too), pattern, MIDI
+
 **Meadow**:
 The grass behind the stage where placed performers roam silently.
 _Avoid_: Field, garden

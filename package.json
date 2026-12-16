@@ -29,7 +29,8 @@
     "test:night": "node tests/night.mjs",
     "test:motion": "node tests/stage-motion.mjs",
     "test:multiplayer": "node tests/multiplayer.mjs",
-    "test:relay": "node tests/relay.mjs"
+    "test:relay": "node tests/relay.mjs",
+    "test:voices": "node tests/voices-browser.mjs"
   },
   "dependencies": {
     "@fontsource/fredoka": "^5.2.0",

@@ -1208,3 +1208,52 @@ body[data-game='dino'] #names.full .name {
     width: min(94vw, 102vh, 940px);
   }
 }
+
+/* Dev: swap performers between recorded and custom voices. */
+#dev-voices {
+  display: none;
+}
+body.dev-unlocked:not([data-game]) #dev-voices,
+body.dev-unlocked[data-game='vanilla'] #dev-voices {
+  display: flex;
+  background: #fff9de;
+}
+#voices-dialog {
+  max-width: min(520px, 92vw);
+}
+.voices-note {
+  margin: 0 0 14px;
+  font-size: 0.9em;
+}
+#voices-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+#voices-list li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 0;
+}
+#voices-list li span {
+  flex: 1;
+}
+#voices-list small {
+  color: #5943aa;
+}
+#voices-list button {
+  height: 36px;
+  padding: 0 14px;
+  box-shadow: none;
+  font-size: 15px;
+}
+#voices-list button[aria-pressed='true'] {
+  background: #85edc1;
+}
+#voices-list button:disabled {
+  opacity: 0.35;
+  cursor: default;
+}

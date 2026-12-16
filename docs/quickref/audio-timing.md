@@ -5,6 +5,7 @@
 | Phase 1 | 200 BPM | 16 beats = 4.8 s | Two takes alternate; joined into a 9.6 s buffer |
 | Phase 2 | 140 BPM | 16 beats ≈ 6.86 s | Separate bank in `public/phase2` |
 | Dinosaur Jam | synthesised | worker-rendered | Calls / Music / Blend modes |
+| Custom voice | Phase 1 grid | 64 half-beat steps | Rendered from the performer's own takes |
 
 ## Rules
 
@@ -17,10 +18,21 @@
 - No `public/band/available` → fallback to three built-in synth parts.
 - Output device: [audio-output.ts](../../src/audio-output.ts); never saved or shared; mic never requested.
 
+## Custom voices
+
+- A performer plays its WAV loop or, if set, a custom voice: Instrument (slices of its own takes) + Score (notes on 64 half-beat steps, MIDI pitch or drum lane).
+- Rendered to the same two-phrase buffer as a WAV pair, so clock, queueing, mute and energy work unchanged. Notes past the end wrap to the start.
+- Switching swaps the loop on the next phrase boundary without restarting the clock.
+- Dev sites show a **Voices** button on the stage. The choice is saved in this browser only (`sprunkivr.voices.1`) and is not shared in multiplayer.
+- Phase 2, Dinosaur Jam and the portable synth bank ignore custom voices. Costume choreography still follows the WAV timing.
+- Listen without the game: `node scripts/render-voice.mjs sky out.wav --with-wav` (custom ×2, then WAV ×2).
+- Browser check: `npm run test:voices` (set `CHROME=/usr/bin/chromium` without Google Chrome).
+
 ## Code
 
 - [music.ts](../../src/music.ts): `Band`, scheduling, envelopes
 - [mix.mjs](../../src/mix.mjs): placement logic, cue retention
+- [voices/](../../src/voices/): `score.mjs` format, `render.mjs` renderer, `custom.mjs` voices + saved choice, `panel.ts` dev toggle
 - [choreography.mjs](../../src/characters/choreography.mjs): Scratch costume timing to note onsets
 - [dino-audio.mjs](../../src/dino-audio.mjs) + [dino-worker.mjs](../../src/dino-worker.mjs)
 - Simon voice: [greeting.ts](../../src/characters/actions/greeting.ts) (formant toy voice, fixed lines only)

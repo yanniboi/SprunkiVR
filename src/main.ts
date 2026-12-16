@@ -28,6 +28,7 @@ import { viewpoint } from './view'
 import { library } from './library'
 import { tracking } from './tracking'
 import { makeTimer } from './timer'
+import { voicePanel } from './voices/panel'
 
 const element = (id: string) => document.getElementById(id)!
 const hint = element('hint')
@@ -792,6 +793,7 @@ async function start() {
     audioMode.textContent = '↻ ' + next
     menu.draw()
   }
+  voicePanel(band)
   element('clear').onclick = () => {
     if (shared.guest()) {
       room.send({ type: 'clear' })

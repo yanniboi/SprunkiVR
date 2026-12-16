@@ -78,6 +78,7 @@
     <footer>
       <div id="hint" role="status">Loading the meadow…</div>
       <button id="tray-names" aria-pressed="true" aria-controls="names">Names</button>
+      <button id="dev-voices" title="Swap performers between recorded and custom voices">Voices</button>
       <button id="dino-sound" title="Switch between dinosaur calls, music and a blend">↻ Calls</button>
       <button id="mix" hidden>
         <svg viewBox="0 0 24 24">
@@ -91,6 +92,12 @@
       <form method="dialog"><button aria-label="Close">×</button></form>
       <h2></h2>
       <div id="info"></div>
+    </dialog>
+    <dialog id="voices-dialog">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2>Voices</h2>
+      <p class="voices-note">Recorded WAV loop or custom score. Phase 1 only. Changes join on the next phrase.</p>
+      <ul id="voices-list"></ul>
     </dialog>
     <dialog id="audio-panel" aria-labelledby="audio-heading">
       <form method="dialog"><button aria-label="Close audio settings">×</button></form>
