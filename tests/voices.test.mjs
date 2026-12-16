@@ -143,3 +143,27 @@ test('each default custom voice sounds like its recorded loop', () => {
     assert.ok(envelope > 0.95, `${id}: loudness envelope correlation ${envelope.toFixed(3)}`)
   }
 })
+
+test('held notes last their full length, whatever slice they start from', () => {
+  // A short pluck slice at 0.0 s and a steady slice to loop from 0.5 s.
+  const voice = (pitch, len) => ({
+    instrument: {
+      kind: 'sample',
+      gate: true,
+      slices: [
+        { take: 0, start: 0, length: 0.1, root: 60 },
+        { take: 0, start: 0.5, length: 0.45, root: 72 },
+      ],
+      hold: { slice: 1, from: 0.05, to: 0.4, pluck: 0.05, decay: 10 },
+    },
+    score: { notes: [{ step: 0, len, pitch }] },
+  })
+  const stepSamples = (phrase * rate) / stepsPerPhrase
+  for (const pitch of [55, 60, 66, 72, 80]) {
+    const [left] = renderVoice(voice(pitch, 8), takes, rate, phrase)
+    const level = (from, to) => Math.max(...left.subarray(from, to).map(Math.abs))
+    // Still sounding just before the end of an 8-step note, silent after it.
+    assert.ok(level(7 * stepSamples, 7.5 * stepSamples) > 0.5, 'pitch ' + pitch)
+    assert.equal(level(8 * stepSamples + 2, 9 * stepSamples), 0)
+  }
+})

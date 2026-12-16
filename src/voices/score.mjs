@@ -11,9 +11,12 @@ export const steps = stepsPerPhrase * 2
  * A slice of one of the performer's own recorded takes. start is the beat it was
  * recorded on and length runs from there, in seconds. lead is audio just before
  * the beat (an early attack). root is its MIDI pitch.
- * @typedef {{ kind: 'sample', slices: Slice[], gate?: boolean, gain?: number, release?: number }} SampleInstrument
+ * @typedef {{ kind: 'sample', slices: Slice[], gate?: boolean, gain?: number, release?: number, hold?: Hold }} SampleInstrument
  * Each note plays the slice nearest its pitch, re-pitched to fit. gate: true cuts
  * each note at its length; otherwise the slice rings out.
+ * @typedef {{ slice: number, from: number, to: number, pluck?: number, decay?: number }} Hold
+ * With gate, a note longer than its pluck (seconds) crossfades into a loop over
+ * from..to (seconds into that slice), fading with time constant decay.
  * @typedef {{ kind: 'drums', lanes: Slice[], gain?: number }} DrumInstrument
  * @typedef {{ instrument: SampleInstrument | DrumInstrument, score: Score }} Voice
  */

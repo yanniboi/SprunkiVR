@@ -10,11 +10,14 @@ const note = (step, len, pitch, vel) => (vel ? { step, len, pitch, vel } : { ste
 /** @type {Record<string, import('./score.mjs').Voice>} */
 export const customVoices = {
   // Sky's music box. One recorded pluck per pitch; plucks land ~25 ms before the beat.
+  // A note sounds for its length: after its own pluck it carries on with a loop
+  // of the held, tremolo C#5 from take 2, re-pitched and fading gently.
   sky: {
     instrument: {
       kind: 'sample',
-      gate: false,
-      release: 0.03,
+      gate: true,
+      release: 0.08,
+      hold: { slice: 5, from: 0.45, to: 1.05, pluck: 0.35, decay: 0.8 },
       slices: [
         { take: 0, start: 1.8, length: 0.27, lead: 0.03, root: 79 },
         { take: 0, start: 2.1, length: 0.27, lead: 0.03, root: 81 },
@@ -26,16 +29,16 @@ export const customVoices = {
     },
     score: {
       notes: [
-        // Take 1: E5 · G5 A5 E5 · D5 · B4 D5
-        note(0, 12, 76),
+        // Take 1: E5 · G5 A5 E5 · D5 · B4 D5. Lengths are how long each note rings.
+        note(0, 3, 76),
         note(12, 2, 79),
         note(14, 2, 81),
-        note(16, 8, 76),
+        note(16, 3, 76),
         note(24, 4, 74),
-        note(28, 2, 71),
+        note(28, 4, 71),
         note(30, 2, 74),
-        // Take 2: E5 · E5 D5 C#5 · B4 · B4 D5
-        note(32, 12, 76, 0.5),
+        // Take 2: E5 · E5 D5 C#5 · B4 · B4 D5. The C#5 is held.
+        note(32, 2, 76, 0.5),
         note(44, 2, 76, 0.55),
         note(46, 2, 74),
         note(48, 8, 73),

@@ -116,14 +116,14 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
       commit()
       return
     }
-    drag = { step: hit.step, len: ringing ? 2 : 1, ...(hit.row.lane === undefined ? { pitch: hit.row.pitch } : { lane: hit.row.lane }) }
+    drag = { step: hit.step, len: 2, ...(hit.row.lane === undefined ? { pitch: hit.row.pitch } : { lane: hit.row.lane }) }
     notes.push(drag)
     void band.audition(id, hit.row)
     canvas.setPointerCapture(event.pointerId)
   }
   canvas.onpointermove = (event) => {
     const hit = drag && !ringing && instrument().kind !== 'drums' && cell(event)
-    if (drag && hit) drag.len = Math.max(1, hit.step - drag.step + 1)
+    if (drag && hit && hit.step !== drag.step) drag.len = Math.max(1, hit.step - drag.step + 1)
   }
   canvas.onpointerup = () => {
     if (!drag) return
@@ -175,7 +175,7 @@ export function scoreEditor(band: Band, onChange: (id: string, score?: Score) =>
     layout()
     document.getElementById('score-help')!.textContent = ringing
       ? 'Click a cell to add a note, click a note to remove it. Notes ring out like the recording, so length is fixed.'
-      : 'Click or drag to add a note, click a note to remove it.'
+      : 'Click or drag to add a note; its length is how long it sounds. Click a note to remove it.'
     if (!frame) tick()
   }
 }
