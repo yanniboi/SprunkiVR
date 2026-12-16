@@ -6,51 +6,13 @@ import { band, soundURL } from '../src/characters/catalog.mjs'
 import { customVoices } from '../src/voices/custom.mjs'
 import { renderVoice } from '../src/voices/render.mjs'
 import { joinPhrases, phrase } from '../src/mix.mjs'
+import { readWav, resample, likeness } from './wav.mjs'
 
 const [id, out = `${id}-custom.wav`] = process.argv.slice(2).filter((a) => !a.startsWith('--'))
 const voice = customVoices[id]
 if (!voice) {
   console.error(`No custom voice for "${id}". Have: ${Object.keys(customVoices).join(', ')}`)
   process.exit(1)
-}
-
-function readWav(path) {
-  const b = fs.readFileSync(path)
-  const chunks = {}
-  for (let p = 12; p + 8 <= b.length; ) {
-    const n = b.readUInt32LE(p + 4)
-    chunks[b.toString('ascii', p, p + 4)] = [p + 8, n]
-    p += 8 + n + (n & 1)
-  }
-  const [f] = chunks['fmt ']
-  const format = b.readUInt16LE(f),
-    channels = b.readUInt16LE(f + 2),
-    rate = b.readUInt32LE(f + 4),
-    bits = b.readUInt16LE(f + 14)
-  const [d, size] = chunks.data
-  const frame = (channels * bits) / 8
-  const frames = Math.floor(size / frame)
-  const data = Array.from({ length: channels }, () => new Float32Array(frames))
-  for (let i = 0; i < frames; i++)
-    for (let c = 0; c < channels; c++) {
-      const o = d + i * frame + (c * bits) / 8
-      data[c][i] =
-        bits === 16 ? b.readInt16LE(o) / 32768 : format === 3 ? b.readFloatLE(o) : b.readInt32LE(o) / 2 ** 31
-    }
-  return { rate, data }
-}
-
-function resample(channels, from, to) {
-  if (from === to) return channels
-  return channels.map((x) => {
-    const y = new Float32Array(Math.floor((x.length * to) / from))
-    for (let i = 0; i < y.length; i++) {
-      const p = (i * from) / to,
-        j = Math.floor(p)
-      y[i] = x[j] + (p - j) * ((x[j + 1] ?? x[j]) - x[j])
-    }
-    return y
-  })
 }
 
 const rate = 48000
@@ -60,6 +22,11 @@ const takes = [0, 1].map((t) => {
   return resample(data, r, rate)
 })
 let channels = renderVoice(voice, takes, rate, phrase)
+{
+  const original = joinPhrases(takes[0][0], takes[1][0], rate)
+  const { envelope } = likeness(channels[0], original, rate)
+  console.log(`Match with WAV: loudness envelope correlation ${envelope.toFixed(3)} (1 = identical)`)
+}
 if (process.argv.includes('--with-wav'))
   channels = channels.map((custom, c) => {
     const original = joinPhrases(takes[0][c % takes[0].length], takes[1][c % takes[1].length], rate)

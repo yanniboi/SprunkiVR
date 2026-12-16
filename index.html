@@ -99,6 +99,19 @@
       <p class="voices-note">Recorded WAV loop or custom score. Phase 1 only. Changes join on the next phrase.</p>
       <ul id="voices-list"></ul>
     </dialog>
+    <dialog id="score-dialog">
+      <form method="dialog"><button aria-label="Close">×</button></form>
+      <h2 id="score-title"></h2>
+      <div class="score-tools">
+        <button type="button" id="score-undo">Undo</button>
+        <button type="button" id="score-clear">Clear</button>
+        <button type="button" id="score-reset">Reset to WAV copy</button>
+        <button type="button" id="score-copy">Copy score</button>
+        <span id="score-status" role="status"></span>
+      </div>
+      <canvas id="score-grid" aria-label="Score grid: half-beat steps by pitch"></canvas>
+      <p id="score-help" class="voices-note"></p>
+    </dialog>
     <dialog id="audio-panel" aria-labelledby="audio-heading">
       <form method="dialog"><button aria-label="Close audio settings">×</button></form>
       <h2 id="audio-heading">Audio output</h2>

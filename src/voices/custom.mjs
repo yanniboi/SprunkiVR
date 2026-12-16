@@ -1,53 +1,87 @@
+import { normaliseScore } from './score.mjs'
+
 // Custom voices for Phase 1 performers, keyed by permanent character id.
 // A performer without an entry can only play its recorded WAV loop.
+// Each default score is a transcription of the WAV, so switching to Custom
+// with no edits should sound close to the recording.
+
+const note = (step, len, pitch, vel) => (vel ? { step, len, pitch, vel } : { step, len, pitch })
 
 /** @type {Record<string, import('./score.mjs').Voice>} */
 export const customVoices = {
-  // Sky's music box: one D5 pluck from the first take (beat 12), re-pitched to a new
-  // G major pentatonic tune. Each note rings out like a real music box.
+  // Sky's music box. One recorded pluck per pitch; plucks land ~25 ms before the beat.
   sky: {
-    instrument: { kind: 'sample', take: 0, start: 3.6, length: 0.6, root: 74, gain: 1.1, release: 0.06 },
+    instrument: {
+      kind: 'sample',
+      gate: false,
+      release: 0.03,
+      slices: [
+        { take: 0, start: 1.8, length: 0.27, lead: 0.03, root: 79 },
+        { take: 0, start: 2.1, length: 0.27, lead: 0.03, root: 81 },
+        { take: 0, start: 2.4, length: 1.17, lead: 0.03, root: 76 },
+        { take: 0, start: 3.6, length: 0.57, lead: 0.03, root: 74 },
+        { take: 1, start: 3.6, length: 0.57, lead: 0.03, root: 71 },
+        { take: 1, start: 2.4, length: 1.17, lead: 0.03, root: 73 },
+      ],
+    },
     score: {
       notes: [
-        // Phrase 1
-        [0, 4, 79],
-        [4, 4, 76],
-        [8, 4, 74],
-        [12, 2, 76],
-        [14, 2, 79],
-        [16, 8, 81],
-        [24, 4, 79],
-        [28, 4, 76],
-        // Phrase 2
-        [32, 4, 74],
-        [36, 4, 71],
-        [40, 4, 74],
-        [44, 4, 76],
-        [48, 6, 74],
-        [54, 2, 71],
-        [56, 4, 69],
-        [60, 4, 67],
-      ].map(([step, len, pitch]) => ({ step, len, pitch })),
+        // Take 1: E5 · G5 A5 E5 · D5 · B4 D5
+        note(0, 12, 76),
+        note(12, 2, 79),
+        note(14, 2, 81),
+        note(16, 8, 76),
+        note(24, 4, 74),
+        note(28, 2, 71),
+        note(30, 2, 74),
+        // Take 2: E5 · E5 D5 C#5 · B4 · B4 D5
+        note(32, 12, 76, 0.5),
+        note(44, 2, 76, 0.55),
+        note(46, 2, 74),
+        note(48, 8, 73),
+        note(56, 4, 71),
+        note(60, 2, 71, 0.6),
+        note(62, 2, 74),
+      ],
     },
   },
 }
 
-const key = 'sprunkivr.voices.1'
+const chosenKey = 'sprunkivr.voices.1'
+const scoresKey = 'sprunkivr.scores.1'
 
-/** Ids of performers set to play their custom voice. Local to this browser. */
-export function loadCustomised(storage = () => localStorage) {
+function read(storage, key, fallback) {
   try {
-    const saved = JSON.parse(storage().getItem(key) ?? '[]')
-    return new Set(Array.isArray(saved) ? saved.filter((id) => id in customVoices) : [])
+    return JSON.parse(storage().getItem(key) ?? 'null') ?? fallback
   } catch {
-    return new Set()
+    return fallback
+  }
+}
+function write(storage, key, value) {
+  try {
+    storage().setItem(key, JSON.stringify(value))
+  } catch {
+    /* Private browsing: keep the change for this visit only. */
   }
 }
 
+/** Ids of performers set to play their custom voice. Local to this browser. */
+export function loadCustomised(storage = () => localStorage) {
+  const saved = read(storage, chosenKey, [])
+  return new Set(Array.isArray(saved) ? saved.filter((id) => id in customVoices) : [])
+}
 export function saveCustomised(ids, storage = () => localStorage) {
-  try {
-    storage().setItem(key, JSON.stringify([...ids]))
-  } catch {
-    /* Private browsing: keep the choice for this visit only. */
-  }
+  write(storage, chosenKey, [...ids])
+}
+
+/** Edited scores by performer id. A missing entry means the default transcription. */
+export function loadScores(storage = () => localStorage) {
+  const saved = read(storage, scoresKey, {})
+  const scores = new Map()
+  if (saved && typeof saved === 'object')
+    for (const [id, score] of Object.entries(saved)) if (id in customVoices) scores.set(id, normaliseScore(score))
+  return scores
+}
+export function saveScores(scores, storage = () => localStorage) {
+  write(storage, scoresKey, Object.fromEntries(scores))
 }

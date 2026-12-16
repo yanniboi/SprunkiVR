@@ -1257,3 +1257,32 @@ body.dev-unlocked[data-game='vanilla'] #dev-voices {
   opacity: 0.35;
   cursor: default;
 }
+#score-dialog {
+  max-width: min(1180px, 96vw);
+  width: 96vw;
+}
+.score-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+.score-tools button,
+#voices-list .edit {
+  height: 36px;
+  padding: 0 14px;
+  box-shadow: none;
+  font-size: 15px;
+}
+#score-status {
+  color: #5943aa;
+  font-size: 0.9em;
+}
+#score-grid {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  cursor: crosshair;
+  border-radius: 10px;
+}

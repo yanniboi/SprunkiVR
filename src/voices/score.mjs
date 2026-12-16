@@ -7,11 +7,13 @@ export const steps = stepsPerPhrase * 2
  * @typedef {{ step: number, len: number, pitch?: number, lane?: number, vel?: number }} Note
  * pitch is a MIDI note number for pitched voices; lane picks a drum sound.
  * @typedef {{ notes: Note[] }} Score
- * @typedef {{ take: number, start: number, length: number, root?: number, gain?: number, release?: number }} Slice
- * A slice of one of the performer's own recorded takes, in seconds. root is its
- * MIDI pitch; a note at root plays the slice at its recorded speed.
- * @typedef {Slice & { kind: 'sample', gate?: boolean }} SampleInstrument
- * gate: true cuts each note at its length; otherwise the slice rings out.
+ * @typedef {{ take: number, start: number, length: number, lead?: number, root?: number, gain?: number, release?: number, name?: string }} Slice
+ * A slice of one of the performer's own recorded takes. start is the beat it was
+ * recorded on and length runs from there, in seconds. lead is audio just before
+ * the beat (an early attack). root is its MIDI pitch.
+ * @typedef {{ kind: 'sample', slices: Slice[], gate?: boolean, gain?: number, release?: number }} SampleInstrument
+ * Each note plays the slice nearest its pitch, re-pitched to fit. gate: true cuts
+ * each note at its length; otherwise the slice rings out.
  * @typedef {{ kind: 'drums', lanes: Slice[], gain?: number }} DrumInstrument
  * @typedef {{ instrument: SampleInstrument | DrumInstrument, score: Score }} Voice
  */
@@ -34,3 +36,6 @@ export function normaliseScore(score) {
       .sort((a, b) => a.step - b.step),
   }
 }
+
+const names = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
+export const noteName = (pitch) => names[pitch % 12] + (Math.floor(pitch / 12) - 1)

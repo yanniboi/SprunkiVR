@@ -1,17 +1,19 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { renderVoice } from '../src/voices/render.mjs'
+import { renderVoice, nearestSlice } from '../src/voices/render.mjs'
 import { normaliseScore, steps, stepsPerPhrase } from '../src/voices/score.mjs'
-import { customVoices, loadCustomised, saveCustomised } from '../src/voices/custom.mjs'
+import { customVoices, loadCustomised, saveCustomised, loadScores, saveScores } from '../src/voices/custom.mjs'
 import { band, cast } from '../src/characters/catalog.mjs'
-import { phrase } from '../src/mix.mjs'
+import { phrase, joinPhrases } from '../src/mix.mjs'
+import { readWav, resample, likeness } from '../scripts/wav.mjs'
+import { soundURL } from '../src/characters/catalog.mjs'
 
 const rate = 8000
 // A one-second take: a 100 Hz sine, so pitch can be measured by zero crossings.
 const sine = Float32Array.from({ length: rate }, (_, i) => Math.sin((2 * Math.PI * 100 * i) / rate))
 const takes = [[sine]]
-const pitched = (notes, extra = {}) => ({
-  instrument: { kind: 'sample', take: 0, start: 0, length: 0.5, root: 60, ...extra },
+const pitched = (notes, extra = {}, slice = {}) => ({
+  instrument: { kind: 'sample', slices: [{ take: 0, start: 0, length: 0.5, root: 60, ...slice }], ...extra },
   score: { notes },
 })
 const firstSound = (data) => data.findIndex((x) => Math.abs(x) > 1e-4)
@@ -102,4 +104,42 @@ test('saved choices keep only performers that have a custom voice', () => {
   assert.deepEqual([...loadCustomised(storage)], ['sky'])
   store.set([...store.keys()][0], '{bad')
   assert.deepEqual([...loadCustomised(storage)], [])
+})
+
+test('each note plays the recorded slice nearest its pitch', () => {
+  const slices = [{ root: 60 }, { root: 67 }, { root: 72 }]
+  assert.equal(nearestSlice(slices, 61), slices[0])
+  assert.equal(nearestSlice(slices, 66), slices[1])
+  assert.equal(nearestSlice(slices, 90), slices[2])
+})
+
+test('lead plays the recorded attack just before the beat', () => {
+  const lead = 0.03
+  const at = Math.round((8 * phrase * rate) / stepsPerPhrase)
+  const [left] = renderVoice(pitched([{ step: 8, len: 2, pitch: 60 }], {}, { start: 0.1, lead }), takes, rate, phrase)
+  assert.equal(firstSound(left), at - Math.round(lead * rate) + 1)
+  // A note on step 0 wraps its lead to the end of the loop.
+  const [wrapped] = renderVoice(pitched([{ step: 0, len: 2, pitch: 60 }], {}, { start: 0.1, lead }), takes, rate, phrase)
+  assert.ok(Math.abs(wrapped.at(-10)) > 0)
+})
+
+test('edited scores are saved per performer and cleaned on load', () => {
+  const store = new Map()
+  const storage = () => ({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) })
+  saveScores(new Map([['sky', { notes: [{ step: 3, len: 2, pitch: 70 }] }], ['nobody', { notes: [] }]]), storage)
+  const scores = loadScores(storage)
+  assert.deepEqual([...scores.keys()], ['sky'])
+  assert.deepEqual(scores.get('sky').notes, [{ step: 3, len: 2, pitch: 70 }])
+})
+
+test('each default custom voice sounds like its recorded loop', () => {
+  for (const [id, voice] of Object.entries(customVoices)) {
+    const takes = [0, 1].map((t) => {
+      const { rate: r, data } = readWav('public/' + soundURL(id, t).replace(/^\.?\//, ''))
+      return resample(data, r, 24000)
+    })
+    const [custom] = renderVoice(voice, takes, 24000, phrase)
+    const { envelope } = likeness(custom, joinPhrases(takes[0][0], takes[1][0], 24000), 24000)
+    assert.ok(envelope > 0.95, `${id}: loudness envelope correlation ${envelope.toFixed(3)}`)
+  }
 })

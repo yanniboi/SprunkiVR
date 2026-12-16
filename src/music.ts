@@ -5,6 +5,7 @@ import { slots, phrase, nightPhrase, joinPhrases, schedule } from './mix.mjs'
 import { sampleRate, stemLevels } from './dino-audio.mjs'
 import { renderVoice } from './voices/render.mjs'
 import { customVoices } from './voices/custom.mjs'
+import type { Score } from './voices/score.mjs'
 
 type CustomVoice = (typeof customVoices)[string]
 
@@ -44,16 +45,16 @@ function loadTakes(ctx: AudioContext, index: number, night: boolean) {
 }
 
 // Rebuild a performer's loop from its own takes, played to a custom score.
-async function loadCustom(ctx: AudioContext, index: number, voice: CustomVoice) {
-  const takes = await loadTakes(ctx, index, false)
+function renderCustom(ctx: AudioContext, takes: AudioBuffer[], voice: CustomVoice, seconds = 2 * phrase) {
   const channels = renderVoice(
     voice,
     takes.map((take) => Array.from({ length: take.numberOfChannels }, (_, c) => take.getChannelData(c))),
     ctx.sampleRate,
     phrase,
   )
-  const buffer = ctx.createBuffer(channels.length, channels[0].length, ctx.sampleRate)
-  channels.forEach((data, c) => buffer.copyToChannel(data, c))
+  const length = Math.min(channels[0].length, Math.round(seconds * ctx.sampleRate))
+  const buffer = ctx.createBuffer(channels.length, length, ctx.sampleRate)
+  channels.forEach((data, c) => buffer.copyToChannel(data.subarray(0, length), c))
   return buffer
 }
 
@@ -89,6 +90,7 @@ type Voice = {
   start?: number
   gain: GainNode
   track?: Track
+  swaps?: number
 }
 
 // A short amplitude envelope lets percussion, vocals and effects react to their
@@ -330,9 +332,9 @@ export class Band {
       const night = this.night || i >= 20
       if (this.dino) return this.dinosaurTrack((i % 20) + (night ? 20 : 0))
       let audio: AudioBuffer
-      const custom = !night && this.original && this.customised.has(band[i].id) && customVoices[band[i].id]
+      const custom = !night && this.original && this.customised.has(band[i].id) && this.voiceOf(band[i].id)
       try {
-        if (custom) audio = await loadCustom(ctx, i, custom)
+        if (custom) audio = renderCustom(ctx, await this.takes(i), custom)
         else audio = this.original ? await loadPart(ctx, i % 20, night) : synth(ctx, i % 3)
       } catch (error) {
         console.warn('Using a synth for unavailable track', i, error)
@@ -480,6 +482,48 @@ export class Band {
 
   // Performer ids playing a custom voice instead of their WAV loop (Phase 1 only).
   private customised = new Set<string>()
+  private scores = new Map<string, Score>()
+  private recordings = new Map<number, Promise<AudioBuffer[]>>()
+  private takes(i: number) {
+    let takes = this.recordings.get(i)
+    if (!takes) {
+      takes = loadTakes(this.ctx!, i, false)
+      takes.catch(() => this.recordings.delete(i))
+      this.recordings.set(i, takes)
+    }
+    return takes
+  }
+  /** The custom voice with any edited score, or undefined for WAV-only performers. */
+  voiceOf(id: string): CustomVoice | undefined {
+    const voice = customVoices[id]
+    return voice && { ...voice, score: this.scores.get(id) ?? voice.score }
+  }
+  /** Replace a performer's score; undefined restores the transcription. Plays from the next phrase. */
+  setScore(id: string, score?: Score) {
+    if (score) this.scores.set(id, score)
+    else this.scores.delete(id)
+    const i = band.findIndex((member) => member.id === id)
+    if (i < 0 || !this.customised.has(id)) return
+    this.tracks.delete(i)
+    if (!this.dino && !this.night) this.swap(i)
+  }
+  /** Play one note of a performer's instrument now, for the editor. */
+  async audition(id: string, note: { pitch?: number; lane?: number }) {
+    const voice = customVoices[id]
+    const i = band.findIndex((member) => member.id === id)
+    if (!voice || i < 0 || !this.original) return
+    this.unlock()
+    const ctx = this.ctx!
+    const takes = await this.takes(i)
+    if (this.muted) return
+    const one = { ...voice, score: { notes: [{ step: 1, len: 4, ...note }] } }
+    const source = ctx.createBufferSource()
+    source.buffer = renderCustom(ctx, takes, one, 1)
+    const gain = ctx.createGain()
+    gain.gain.value = 0.3
+    source.connect(gain).connect(this.master!)
+    source.start()
+  }
   isCustom(id: string) {
     return this.customised.has(id)
   }
@@ -494,14 +538,16 @@ export class Band {
   }
 
   // Replace a playing loop on the next phrase boundary, keeping its gain and position.
+  // The latest of several quick edits wins; earlier renders are dropped.
   private swap(i: number) {
     const voice = this.voices.get(i)
-    const old = voice?.node
-    if (!voice || !old) return
+    if (!voice?.node) return
+    const token = (voice.swaps = (voice.swaps ?? 0) + 1)
     void this.load(i).then((track) => {
       const ctx = this.ctx!
       const epoch = this.clock.epoch
-      if (this.voices.get(i) !== voice || voice.node !== old || epoch === null) return
+      const old = voice.node
+      if (this.voices.get(i) !== voice || voice.swaps !== token || !old || epoch === null) return
       const d = this.duration
       const when = epoch + Math.ceil((ctx.currentTime + 0.05 - epoch) / d) * d
       const node = ctx.createBufferSource()

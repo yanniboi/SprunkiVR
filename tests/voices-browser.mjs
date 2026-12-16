@@ -56,7 +56,27 @@ try {
   await page.waitForFunction((n) => starts.length > n, swapped, { timeout: 15000 })
   console.log('Back to WAV', await page.evaluate(() => starts.at(-1)))
   assert.equal(await page.evaluate(() => localStorage.getItem('sprunkivr.voices.1')), '[]')
+  // Edit: adding a note switches Sky to Custom, saves the score and re-renders.
+  await sky.getByRole('button', { name: 'Edit' }).click()
+  await page.waitForSelector('#score-dialog[open]')
+  assert.equal(await page.locator('#score-status').innerText(), 'WAV copy')
+  const grid = page.locator('#score-grid')
+  const box = await grid.boundingBox()
+  const edits = await page.evaluate(() => starts.length)
+  // Step 5, third row from the top: an empty cell in Sky's transcription.
+  const scale = box.width / (await grid.evaluate((c) => c.width))
+  const cellX = box.x + (54 + ((await grid.evaluate((c) => c.width)) - 54) / 64 * 5.5) * scale
+  await page.mouse.click(cellX, box.y + 2.5 * 20 * scale)
+  await page.waitForFunction(() => localStorage.getItem('sprunkivr.scores.1')?.includes('"step":5'))
+  assert.match(await page.locator('#score-status').innerText(), /Edited/)
+  assert.equal(await page.evaluate(() => localStorage.getItem('sprunkivr.voices.1')), '["sky"]')
+  // The click auditions the note (a short buffer), then the edited loop is scheduled.
+  await page.waitForFunction((n) => starts.slice(n).some((s) => s.dur < 2), edits)
+  const heard = await page.evaluate((n) => starts.slice(n).find((s) => s.dur < 2).at, edits)
+  await page.waitForFunction((t) => starts.some((s) => s.dur > 9 && s.at > t), heard, { timeout: 15000 })
   if (process.argv[2]) await page.screenshot({ path: process.argv[2] })
+  await page.click('#score-reset')
+  await page.waitForFunction(() => localStorage.getItem('sprunkivr.scores.1') === '{}')
   assert.deepEqual(errors, [])
   console.log('OK')
 } finally {

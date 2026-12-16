@@ -59,7 +59,7 @@ An Instrument plus a Score that replaces a performer's recorded loop. Phase 1 on
 _Avoid_: Voice (alone, it reads as performer), patch, preset
 
 **Instrument**:
-How a custom voice sounds: a slice of the performer's own take, re-pitched per note, or a set of drum slices (lanes).
+How a custom voice sounds: recorded slices of the performer's own takes (each note uses the nearest in pitch, re-pitched), or a set of drum slices (lanes).
 _Avoid_: Filter, synth
 
 **Score**:

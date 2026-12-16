@@ -20,19 +20,22 @@
 
 ## Custom voices
 
-- A performer plays its WAV loop or, if set, a custom voice: Instrument (slices of its own takes) + Score (notes on 64 half-beat steps, MIDI pitch or drum lane).
-- Rendered to the same two-phrase buffer as a WAV pair, so clock, queueing, mute and energy work unchanged. Notes past the end wrap to the start.
-- Switching swaps the loop on the next phrase boundary without restarting the clock.
-- Dev sites show a **Voices** button on the stage. The choice is saved in this browser only (`sprunkivr.voices.1`) and is not shared in multiplayer.
+- A performer plays its WAV loop or, if set, a custom voice: Instrument (recorded slices of its own takes) + Score (notes on 64 half-beat steps, MIDI pitch or drum lane).
+- Each note plays the slice nearest its pitch, re-pitched to fit. `lead` keeps a pluck's early attack ahead of the beat. Non-gated instruments ring out; length is ignored.
+- Each default score is a transcription of the WAV. `npm test` checks every default stays above 0.95 loudness-envelope correlation with its recording (Sky: 0.97).
+- Rendered to the same two-phrase buffer as a WAV pair, so clock, queueing, mute and energy work unchanged. Notes past either end wrap round.
+- Switching or editing swaps the loop on the next phrase boundary without restarting the clock. The latest of several quick edits wins.
+- Dev sites show a **Voices** button on the stage: WAV / Custom per performer, and **Edit** for the score grid (click to add or remove, drag for length, Undo, Reset to WAV copy, Copy score as JSON). Choices and edits are saved in this browser only (`sprunkivr.voices.1`, `sprunkivr.scores.1`), not shared in multiplayer.
+- To make an edit the default, paste the copied JSON into [custom.mjs](../../src/voices/custom.mjs).
 - Phase 2, Dinosaur Jam and the portable synth bank ignore custom voices. Costume choreography still follows the WAV timing.
-- Listen without the game: `node scripts/render-voice.mjs sky out.wav --with-wav` (custom ×2, then WAV ×2).
+- Listen without the game: `node scripts/render-voice.mjs sky out.wav --with-wav` (custom ×2, then WAV ×2, plus a match score).
 - Browser check: `npm run test:voices` (set `CHROME=/usr/bin/chromium` without Google Chrome).
 
 ## Code
 
 - [music.ts](../../src/music.ts): `Band`, scheduling, envelopes
 - [mix.mjs](../../src/mix.mjs): placement logic, cue retention
-- [voices/](../../src/voices/): `score.mjs` format, `render.mjs` renderer, `custom.mjs` voices + saved choice, `panel.ts` dev toggle
+- [voices/](../../src/voices/): `score.mjs` format, `render.mjs` renderer, `custom.mjs` voices + saved choices, `panel.ts` dev toggle, `editor.ts` score grid
 - [choreography.mjs](../../src/characters/choreography.mjs): Scratch costume timing to note onsets
 - [dino-audio.mjs](../../src/dino-audio.mjs) + [dino-worker.mjs](../../src/dino-worker.mjs)
 - Simon voice: [greeting.ts](../../src/characters/actions/greeting.ts) (formant toy voice, fixed lines only)
