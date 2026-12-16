@@ -61,6 +61,15 @@ h1 {
   -webkit-text-stroke: 0.14em var(--ink);
   filter: drop-shadow(0 0.06em var(--ink)) drop-shadow(0 0.05em #25355952);
 }
+h1 small {
+  display: block;
+  margin: 0 0 0.12em 0.3em;
+  color: #ff8fc7;
+  font-size: 0.36em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  -webkit-text-stroke: 0.2em var(--ink);
+}
 h1 span {
   display: inline-block;
   margin-left: 0.12em;
